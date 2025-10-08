@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Urutkan Kata Bahasa Inggris</title>
+<style>
+  body {
+    background-color: #001a66; /* biru tua */
+    font-family: Arial, sans-serif;
+    color: white;
+    text-align: center;
+    padding: 20px;
+  }
+
+  h1 {
+    color: #d0ffd0; /* hijau muda */
+  }
+
+  #container {
+    background-color: #d0ffd0; /* hijau muda */
+    padding: 20px;
+    border-radius: 15px;
+    display: inline-block;
+    margin-top: 20px;
+  }
+
+  .word {
+    display: inline-block;
+    background-color: white;
+    color: black;
+    margin: 5px;
+    padding: 10px 15px;
+    border-radius: 6px;
+    cursor: grab;
+    font-weight: bold;
+  }
+
+  #textarea {
+    background-color: white; /* teks area putih */
+    color: black;
+    width: 80%;
+    height: 80px;
+    margin-top: 20px;
+    border-radius: 10px;
+    padding: 10px;
+    font-size: 18px;
+  }
+
+  #buttons {
+    margin-top: 20px;
+  }
+
+  button {
+    background-color: #d0ffd0;
+    color: black;
+    font-weight: bold;
+    border: none;
+    border-radius: 8px;
+    margin: 8px;
+    padding: 10px 20px;
+    cursor: pointer;
+  }
+
+  button:hover {
+    background-color: #b7f5b7;
+  }
+
+  #feedback {
+    margin-top: 20px;
+    font-size: 20px;
+    font-weight: bold;
+  }
+</style>
+</head>
+<body>
+
+<h1>Urutkan Kata Bahasa Inggris</h1>
+<p>Seret (drag) kata-kata berikut ke kotak putih sesuai urutan yang benar!</p>
+
+<div id="container">
+  <div id="word-container"></div>
+
+  <div>
+    <textarea id="textarea" placeholder="Seret kata ke sini..." readonly></textarea>
+  </div>
+
+  <div id="buttons">
+    <button onclick="checkAnswer()">Hasil</button>
+    <button onclick="resetCurrent()">Reset</button><br>
+    <button onclick="previousQuestion()">Previous</button>
+    <button onclick="nextQuestion()">Next</button>
+  </div>
+
+  <p id="feedback"></p>
+</div>
+
+<script>
+  // Daftar soal
+  const sentences = [
+    ["I", "am", "going", "to", "the", "market"],
+    ["I", "will", "go", "to", "the", "mountain"],
+    ["I", "will", "play", "football", "tomorrow"],
+    ["I", "am", "speaking", "english"],
+    ["I", "went", "to", "the", "zoo", "yesterday"]
+  ];
+
+  const correctAnswers = [
+    "I am going to the market",
+    "I will go to the mountain",
+    "I will play football tomorrow",
+    "I am speaking english",
+    "I went to the zoo yesterday"
+  ];
+
+  let currentIndex = 0;
+  let shuffledWords = [];
+
+  const container = document.getElementById("word-container");
+  const textarea = document.getElementById("textarea");
+  const feedback = document.getElementById("feedback");
+
+  function shuffle(array) {
+    let copy = [...array];
+    for (let i = copy.length - 1; i > 0; i--) {
+      let j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+  function loadQuestion(index) {
+    feedback.textContent = "";
+    textarea.value = "";
+    shuffledWords = shuffle(sentences[index]);
+    container.innerHTML = "";
+    shuffledWords.forEach(word => {
+      const span = document.createElement("span");
+      span.textContent = word;
+      span.classList.add("word");
+      span.draggable = true;
+      span.addEventListener("dragstart", dragStart);
+      container.appendChild(span);
+    });
+  }
+
+  function dragStart(event) {
+    event.dataTransfer.setData("text", event.target.textContent);
+    event.target.style.visibility = "hidden";
+  }
+
+  textarea.addEventListener("dragover", e => e.preventDefault());
+  textarea.addEventListener("drop", e => {
+    e.preventDefault();
+    const word = e.dataTransfer.getData("text");
+    if (textarea.value.trim() === "") {
+      textarea.value = word;
+    } else {
+      textarea.value += " " + word; // tidak pakai strip
+    }
+  });
+
+  function checkAnswer() {
+    const answer = textarea.value.trim();
+    const correct = correctAnswers[currentIndex];
+    if (answer === correct) {
+      feedback.textContent = "Hebat! Jawaban anda benar!";
+      feedback.style.color = "green";
+    } else {
+      feedback.textContent = "Maaf, jawaban anda salah. Silahkan ulangi lagi!";
+      feedback.style.color = "red";
+    }
+  }
+
+  function resetCurrent() {
+    loadQuestion(currentIndex);
+  }
+
+  function nextQuestion() {
+    if (currentIndex < sentences.length - 1) {
+      currentIndex++;
+      loadQuestion(currentIndex);
+    }
+  }
+
+  function previousQuestion() {
+    if (currentIndex > 0) {
+      currentIndex--;
+      loadQuestion(currentIndex);
+    }
+  }
+
+  // Inisialisasi
+  loadQuestion(currentIndex);
+</script>
+
+</body>
+</html>
